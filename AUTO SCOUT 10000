@@ -1,0 +1,623 @@
+
+
+const $ = id => document.getElementById(id);
+
+let items = [];
+
+try {
+
+  items = JSON.parse(localStorage.getItem('autoscout-items') || '[]');
+
+  if (!Array.isArray(items)) items = [];
+
+} catch (e) {
+
+  items = [];
+
+}
+
+// AUTO SCOUT 10000 – Suchwort-Datenbank
+
+const GOOD_WORDS = [
+
+  'bastlerfahrzeug', 'bastlerauto', 'bastlerwagen',
+
+  'motorschaden', 'getriebeschaden', 'turboschaden',
+
+  'kupplungsschaden', 'zylinderkopfschaden',
+
+  'steuerkettenschaden', 'zahnriemenschaden',
+
+  'kolbenfresser', 'pleuellagerschaden',
+
+  'unfallwagen', 'unfallschaden', 'reparaturbedürftig',
+
+  'nicht fahrbereit', 'nicht fahrfähig',
+
+  'springt nicht an', 'startet nicht',
+
+  'ohne tüv', 'ohne tuev', 'tüv abgelaufen',
+
+  'abgemeldet', 'export', 'nur export',
+
+  'restaurationsobjekt', 'restaurierungsobjekt',
+
+  'schrauberfahrzeug', 'projektfahrzeug',
+
+  'scheunenfund', 'garagenfund',
+
+  'muss weg', 'preis vb', 'aus nachlass',
+
+  'defekt', 'motorschaden', 'fahrzeug mit schaden'
+
+];
+
+const BAD_WORDS = [
+
+  'winterreifen', 'sommerreifen', 'allwetterreifen',
+
+  'kompletträder', 'komplettraeder',
+
+  'felgensatz', 'felgen einzeln',
+
+  'autoteile', 'ersatzteile', 'karosserieteile',
+
+  'stoßstange', 'stossstange',
+
+  'scheinwerfer einzeln', 'rückleuchten',
+
+  'motor einzeln', 'getriebe einzeln',
+
+  'motor zu verkaufen', 'getriebe zu verkaufen',
+
+  'nur teile', 'teilepaket', 'schlachtfest',
+
+  'auto wird geschlachtet',
+
+  'autoradio', 'sitzbezüge', 'lenkrad einzeln',
+
+  'motorrad', 'moped', 'fahrrad',
+
+  'modellauto', 'spielzeugauto'
+
+];
+
+const VEHICLE_WORDS = [
+
+  'auto', 'pkw', 'fahrzeug', 'limousine',
+
+  'kombi', 'cabrio', 'coupe', 'coupé',
+
+  'suv', 'geländewagen', 'kleinwagen',
+
+  'van', 'bus', 'kfz', 'erstzulassung',
+
+  'kilometer', 'km', 'fahrbereit',
+
+  'tüv', 'tuev', 'zulassung',
+
+  'diesel', 'benziner', 'hybrid', 'elektro'
+
+];
+
+const BRANDS = [
+
+  'vw', 'volkswagen', 'audi', 'bmw', 'mercedes',
+
+  'opel', 'ford', 'volvo', 'skoda', 'seat',
+
+  'cupra', 'porsche', 'renault', 'peugeot',
+
+  'citroen', 'fiat', 'toyota', 'mazda',
+
+  'honda', 'hyundai', 'kia', 'nissan',
+
+  'mitsubishi', 'subaru', 'suzuki', 'dacia',
+
+  'alfa romeo', 'jeep', 'land rover',
+
+  'mini', 'tesla', 'smart', 'saab'
+
+];
+
+function normalize(value) {
+
+  return String(value || '')
+
+    .toLowerCase()
+
+    .replace(/ä/g, 'ae')
+
+    .replace(/ö/g, 'oe')
+
+    .replace(/ü/g, 'ue')
+
+    .replace(/ß/g, 'ss')
+
+    .replace(/\s+/g, ' ')
+
+    .trim();
+
+}
+
+function hasWord(text, words) {
+
+  return words.filter(word => {
+
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    return new RegExp(
+
+      '(^|[^a-z0-9])' + escaped + '($|[^a-z0-9])',
+
+      'i'
+
+    ).test(text);
+
+  });
+
+}
+
+function estimate(item) {
+
+  const title = normalize(item.title);
+
+  const details = normalize(item.details);
+
+  const text = title + ' ' + details;
+
+  const price = Number(item.price);
+
+  const max = Number($('maxPrice').value || 10000);
+
+  let score = 35;
+
+  let flags = [];
+
+  let status = 'Prüfen';
+
+  const positive = hasWord(text, GOOD_WORDS);
+
+  const negative = hasWord(text, BAD_WORDS);
+
+  const vehicle = hasWord(text, VEHICLE_WORDS);
+
+  const brand = hasWord(text, BRANDS);
+
+  // Preisprüfung
+
+  if (item.price !== '' && item.price != null) {
+
+    if (!Number.isFinite(price) || price < 0) {
+
+      return {
+
+        score: 0,
+
+        flags: ['Ungültiger Preis'],
+
+        status: 'Prüfen'
+
+      };
+
+    }
+
+    if (price > max) {
+
+      return {
+
+        score: 0,
+
+        flags: ['Über dem Preislimit'],
+
+        status: 'Ausgeschlossen'
+
+      };
+
+    }
+
+    if (price <= 2500) score += 15;
+
+    else if (price <= 5000) score += 10;
+
+    else score += 4;
+
+  } else {
+
+    flags.push('Preis fehlt – bitte prüfen');
+
+  }
+
+  // Fahrzeugerkennung
+
+  const isVehicle = vehicle.length > 0 || brand.length > 0;
+
+  if (isVehicle) {
+
+    score += 12;
+
+    flags.push('Hinweise auf Fahrzeug');
+
+  }
+
+  if (brand.length) {
+
+    flags.push('Marke: ' + brand.slice(0, 3).join(', '));
+
+  }
+
+  // Interessante Problemfahrzeuge
+
+  if (positive.length) {
+
+    score += 18;
+
+    flags.push('Interessantes Reparaturfahrzeug');
+
+    flags.push(...positive.slice(0, 5));
+
+  }
+
+  // Positive Fahrzeughinweise
+
+  if (/fahrbereit|motor laeuft|motor lauft|tuev neu|scheckheft/.test(text)) {
+
+    score += 8;
+
+    flags.push('Positive Fahrzeughinweise');
+
+  }
+
+  // Teileangebote erkennen
+
+  const explicitParts = hasWord(text, [
+
+    'nur teile', 'ersatzteile', 'autoteile',
+
+    'motor einzeln', 'getriebe einzeln',
+
+    'felgensatz', 'winterreifen', 'sommerreifen',
+
+    'komplettraeder', 'teilepaket',
+
+    'auto wird geschlachtet'
+
+  ]);
+
+  const uncertainParts = hasWord(text, [
+
+    'teiletraeger', 'schlachtfest'
+
+  ]);
+
+  if (explicitParts.length) {
+
+    // Nicht automatisch ausschließen, wenn der Text
+
+    // eindeutig ein vollständiges Fahrzeug beschreibt.
+
+    const completeCar =
+
+      /komplettes auto|komplettes fahrzeug|fahrzeug wird verkauft|pkw zu verkaufen/.test(text);
+
+    if (!completeCar) {
+
+      return {
+
+        score: 0,
+
+        flags: ['Ersatzteil- oder Zubehörangebot'],
+
+        status: 'Ausgeschlossen'
+
+      };
+
+    }
+
+  }
+
+  if (negative.length) {
+
+    score -= 15;
+
+    flags.push('Teile-/Zubehörbegriffe: ' +
+
+      negative.slice(0, 4).join(', '));
+
+  }
+
+  if (uncertainParts.length) {
+
+    score -= 8;
+
+    flags.push('Teileträger / Schlachtfahrzeug genau prüfen');
+
+  }
+
+  if (!isVehicle) {
+
+    flags.push('Komplettes Auto noch nicht eindeutig erkannt');
+
+  }
+
+  score = Math.max(0, Math.min(95, score));
+
+  if (!isVehicle) {
+
+    status = 'Manuell prüfen';
+
+  } else if (uncertainParts.length) {
+
+    status = 'Manuell prüfen';
+
+  } else {
+
+    status = 'Fahrzeugtreffer';
+
+  }
+
+  return { score, flags, status };
+
+}
+
+function save() {
+
+  localStorage.setItem('autoscout-items', JSON.stringify(items));
+
+  render();
+
+}
+
+function esc(value) {
+
+  return String(value || '').replace(/[&<>"']/g, c => ({
+
+    '&': '&amp;',
+
+    '<': '&lt;',
+
+    '>': '&gt;',
+
+    '"': '&quot;',
+
+    "'": '&#39;'
+
+  })[c]);
+
+}
+
+function escAttr(value) {
+
+  return esc(value);
+
+}
+
+function render() {
+
+  const max = Number($('maxPrice').value || 10000);
+
+  const mode = $('sort').value;
+
+  let shown = items
+
+    .map(x => ({ ...x, review: estimate(x) }))
+
+    .filter(x =>
+
+      x.review.status !== 'Ausgeschlossen' &&
+
+      (!x.price || Number(x.price) <= max)
+
+    );
+
+  if (mode === 'score') {
+
+    shown.sort((a, b) => b.review.score - a.review.score);
+
+  } else if (mode === 'price') {
+
+    shown.sort((a, b) =>
+
+      (Number(a.price) || Infinity) -
+
+      (Number(b.price) || Infinity)
+
+    );
+
+  } else {
+
+    shown.sort((a, b) => b.created - a.created);
+
+  }
+
+  const root = $('list');
+
+  if (!shown.length) {
+
+    root.className = 'empty';
+
+    root.textContent = 'Noch keine passenden Fahrzeuge gespeichert.';
+
+    return;
+
+  }
+
+  root.className = '';
+
+  root.innerHTML = shown.map(x => `
+
+    <article class="listing">
+
+      <h3>${esc(x.title || 'Ohne Titel')}</h3>
+
+      <div class="score">
+
+        ${x.price
+
+          ? Number(x.price).toLocaleString('de-DE') + ' €'
+
+          : 'Preis nicht angegeben'}
+
+        · Potenzial: ${x.review.score}/100
+
+      </div>
+
+      <p><strong>${esc(x.review.status)}</strong></p>
+
+      <p>${esc(x.details || 'Keine Beschreibung')}</p>
+
+      <div>
+
+        ${x.review.flags.map(f =>
+
+          '<span class="pill">' + esc(f) + '</span>'
+
+        ).join('')}
+
+      </div>
+
+      ${x.url
+
+        ? '<p><a style="color:var(--blue)" href="' +
+
+          escAttr(x.url) +
+
+          '" target="_blank" rel="noopener">Anzeige öffnen</a></p>'
+
+        : ''}
+
+      <button class="secondary" data-del="${esc(x.id)}">
+
+        Entfernen
+
+      </button>
+
+    </article>
+
+  `).join('');
+
+  root.querySelectorAll('[data-del]').forEach(button => {
+
+    button.onclick = () => {
+
+      items = items.filter(x => x.id !== button.dataset.del);
+
+      save();
+
+    };
+
+  });
+
+}
+
+$('add').onclick = () => {
+
+  const title = $('title').value.trim();
+
+  const price = $('price').value;
+
+  const url = $('url').value.trim();
+
+  const details = $('details').value.trim();
+
+  if (!title && !url && !details) {
+
+    alert('Bitte mindestens Titel, Link oder Beschreibung eintragen.');
+
+    return;
+
+  }
+
+  if (url) {
+
+    try {
+
+      const parsed = new URL(url);
+
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+
+        throw new Error();
+
+      }
+
+    } catch (e) {
+
+      alert('Bitte einen gültigen Anzeigen-Link eingeben.');
+
+      return;
+
+    }
+
+  }
+
+  if (price !== '' && (!Number.isFinite(Number(price)) || Number(price) < 0)) {
+
+    alert('Bitte einen gültigen Preis eingeben.');
+
+    return;
+
+  }
+
+  items.push({
+
+    id: String(Date.now()) + Math.random().toString(16).slice(2),
+
+    title,
+
+    price,
+
+    url,
+
+    details,
+
+    created: Date.now()
+
+  });
+
+  $('title').value = '';
+
+  $('price').value = '';
+
+  $('url').value = '';
+
+  $('details').value = '';
+
+  save();
+
+};
+
+$('sort').onchange = render;
+
+$('maxPrice').onchange = render;
+
+$('export').onclick = () => {
+
+  const blob = new Blob(
+
+    [JSON.stringify(items, null, 2)],
+
+    { type: 'application/json' }
+
+  );
+
+  const a = document.createElement('a');
+
+  a.href = URL.createObjectURL(blob);
+
+  a.download = 'auto-scout-10000.json';
+
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+};
+
+render();
+
+if ('serviceWorker' in navigator &&
+
+    location.protocol.startsWith('http')) {
+
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+}
