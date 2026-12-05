@@ -1,0 +1,10 @@
+{
+  "name": "AUTO SCOUT AI",
+  "short_name": "AUTO SCOUT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "description": "Gebrauchtwagen-Fundstücke sammeln und bewerten"
+}

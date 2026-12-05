@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>AUTO SCOUT AI</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--muted:#9aa8bc;--line:#29364a;--lime:#b7f36b;--blue:#8fc8ff}
+    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#111c2d,#0b1220 260px);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{padding:28px 18px 20px;max-width:760px;margin:auto}h1{font-size:27px;margin:0 0 6px;letter-spacing:.4px}h1 span{color:var(--lime)}header p{margin:0;color:var(--muted);line-height:1.45}
+    main{max-width:760px;margin:auto;padding:0 14px 40px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+    h2{font-size:18px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+    label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:#fff;padding:12px;font:inherit}
+    textarea{min-height:84px;resize:vertical}button,.button{border:0;border-radius:11px;padding:12px 15px;background:var(--lime);color:#14200c;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+    button.secondary,.button.secondary{background:#26364d;color:#eef5ff;border:1px solid #3b4c65}button:active{transform:scale(.99)}
+    .hint,.small{font-size:12px;color:var(--muted);line-height:1.5}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#24344a;color:#cfe4ff;font-size:12px;margin:3px 4px 3px 0}
+    .listing{border-top:1px solid var(--line);padding:13px 0}.listing:first-child{border-top:0}.listing h3{margin:0 0 5px;font-size:16px}.listing p{margin:5px 0;color:#d4deeb;white-space:pre-wrap;overflow-wrap:anywhere}.score{color:var(--lime);font-weight:700}
+    .empty{color:var(--muted);font-size:14px;padding:8px 0}.warning{border-left:3px solid #f4c66a;padding-left:10px}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 30px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>AUTO <span>SCOUT AI</span></h1>
+  <p>Dein Gebrauchtwagen-Finder · Deutschlandweit · bis 10.000 €</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>Deine Suche</h2>
+    <div class="row">
+      <div><label for="maxPrice">Maximalpreis (€)</label><input id="maxPrice" type="number" value="10000" min="0"></div>
+      <div><label for="sort">Sortierung</label><select id="sort"><option value="new">Zuletzt hinzugefügt</option><option value="score">Schnäppchen-Potenzial</option><option value="price">Preis aufsteigend</option></select></div>
+    </div>
+    <p class="small">Alle Marken · ganz Deutschland · auch Unfallwagen, Motorschäden, Bastlerfahrzeuge und Fahrzeuge ohne TÜV.</p>
+    <a class="button" id="searchLink" href="https://www.kleinanzeigen.de/s-autos/c216" target="_blank" rel="noopener">Kleinanzeigen-Autosuche öffnen</a>
+    <p class="small">Für falsch einsortierte Fahrzeuge: Suche zusätzlich in anderen Kategorien direkt auf Kleinanzeigen. Diese App liest Kleinanzeigen nicht automatisch aus.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Anzeige zur Prüfung hinzufügen</h2>
+    <label for="title">Titel der Anzeige</label><input id="title" placeholder="z. B. VW Golf 6 – Bastlerfahrzeug">
+    <div class="row">
+      <div><label for="price">Preis (€)</label><input id="price" type="number" min="0" placeholder="z. B. 2500"></div>
+      <div><label for="url">Anzeigen-Link</label><input id="url" type="url" placeholder="https://www.kleinanzeigen.de/..."></div>
+    </div>
+    <label for="details">Beschreibung / weitere Hinweise</label><textarea id="details" placeholder="Baujahr, Kilometer, TÜV, Schäden, Motor läuft? ..."></textarea>
+    <button id="add">Anzeige speichern & bewerten</button>
+    <p class="small">Die Bewertung ist eine erste automatische Stichwort-Einschätzung, keine technische Prüfung und keine Marktpreisgarantie.</p>
+  </section>
+
+  <section class="panel">
+    <div class="row" style="align-items:center">
+      <h2 style="flex:2;margin:0">Meine Fundstücke</h2>
+      <button class="secondary" id="export" style="flex:1">Export</button>
+    </div>
+    <div id="list" class="empty">Noch keine Anzeigen gespeichert. Füge oben einen Anzeigen-Link und die Beschreibung ein.</div>
+  </section>
+  <section class="panel warning">
+    <h2>Wichtiger Hinweis</h2>
+    <p class="small">AUTO SCOUT AI ist in dieser ersten Version ein persönlicher Anzeigen-Sammler. Es gibt keine automatische Live-Suche über alle Kleinanzeigen-Kategorien. Automatisiertes Auslesen ist ohne ausdrückliche Erlaubnis von Kleinanzeigen nicht vorgesehen. Prüfe Fahrzeug, Papiere, Verkäufer und Schäden immer selbst.</p>
+  </section>
+</main>
+<footer>Deine gespeicherten Anzeigen bleiben zunächst lokal in diesem Browser auf diesem Gerät.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let items=[];
+try{items=JSON.parse(localStorage.getItem('autoscout-items')||'[]')}catch(e){}
+function estimate(item){
+ const t=(item.title+' '+item.details).toLowerCase();
+ let score=35, flags=[];
+ if(/motorschaden|getriebeschaden|unfall|bastler|ohne tüv|ohne tuev|defekt|projekt|nicht fahrbereit/.test(t)){score+=18;flags.push('Schaden / Reparaturprojekt');}
+ if(/fahrbereit|läuft|laeuft|tüv neu|tuev neu|scheckheft/.test(t)){score+=8;flags.push('positive Hinweise im Text');}
+ if(/teileträger|teiletraeger|schlachtfest|nur teile|ersatzteil|felgen|motor einzeln/.test(t)){score-=30;flags.push('möglicherweise nur Teile');}
+ const p=Number(item.price);
+ if(p>0&&p<=2500)score+=15; else if(p>2500&&p<=5000)score+=10; else if(p>5000&&p<=10000)score+=4;
+ if(p>Number($('maxPrice').value||10000))score-=35;
+ return {score:Math.max(0,Math.min(95,score)),flags};
+}
+function save(){localStorage.setItem('autoscout-items',JSON.stringify(items));render()}
+function render(){
+ const max=Number($('maxPrice').value||10000), mode=$('sort').value;
+ let shown=items.filter(x=>!x.price||Number(x.price)<=max).map(x=>({...x,review:estimate(x)}));
+ if(mode==='score')shown.sort((a,b)=>b.review.score-a.review.score);
+ else if(mode==='price')shown.sort((a,b)=>(Number(a.price)||Infinity)-(Number(b.price)||Infinity));
+ else shown.sort((a,b)=>b.created-a.created);
+ const root=$('list');
+ if(!shown.length){root.className='empty';root.textContent='Noch keine passenden Anzeigen gespeichert.';return}
+ root.className='';
+ root.innerHTML=shown.map(x=>`<article class="listing"><h3>${esc(x.title||'Ohne Titel')}</h3><div class="score">${x.price?Number(x.price).toLocaleString('de-DE')+' €':'Preis nicht angegeben'} · Potenzial: ${x.review.score}/100</div><p>${esc(x.details||'Keine Beschreibung')}</p><div>${x.review.flags.map(f=>'<span class="pill">'+esc(f)+'</span>').join('')}</div>${x.url?'<p><a style="color:var(--blue)" href="'+escAttr(x.url)+'" target="_blank" rel="noopener">Anzeige öffnen</a></p>':''}<button class="secondary" data-del="${x.id}">Entfernen</button></article>`).join('');
+ root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{items=items.filter(x=>x.id!==b.dataset.del);save()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escAttr(s){return esc(s)}
+$('add').onclick=()=>{
+ const title=$('title').value.trim(),price=$('price').value, url=$('url').value.trim(),details=$('details').value.trim();
+ if(!title&&!url&&!details){alert('Bitte mindestens Titel, Link oder Beschreibung eintragen.');return}
+ if(url&&!/^https?:\/\//i.test(url)){alert('Bitte einen gültigen Link mit https:// eintragen.');return}
+ items.push({id:String(Date.now()),title,price,url,details,created:Date.now()});
+ $('title').value='';$('price').value='';$('url').value='';$('details').value='';save();
+};
+$('sort').onchange=render;$('maxPrice').onchange=render;
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='auto-scout-fundstuecke.json';a.click();URL.revokeObjectURL(a.href)};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
