@@ -1,14 +1,354 @@
 
 
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#101827">
+
+<title>AUTO SCOUT 10000</title>
+
+<link rel="manifest" href="./manifest.webmanifest">
+
+<style>
+
+:root {
+
+  color-scheme: dark;
+
+  --bg:#101827;
+
+  --panel:#1b293b;
+
+  --panel2:#24354a;
+
+  --text:#f4f7fb;
+
+  --muted:#aab8ca;
+
+  --blue:#55a7ff;
+
+  --green:#35c98a;
+
+  --red:#ff7272;
+
+  --border:#34475e;
+
+}
+
+* { box-sizing:border-box; }
+
+body {
+
+  margin:0;
+
+  padding:18px;
+
+  background:var(--bg);
+
+  color:var(--text);
+
+  font-family:Arial,sans-serif;
+
+}
+
+main { max-width:850px; margin:auto; }
+
+header { text-align:center; padding:18px 4px 24px; }
+
+h1 { margin:0; font-size:29px; letter-spacing:1px; }
+
+header p { color:var(--muted); line-height:1.5; }
+
+h2 { font-size:19px; margin:0 0 14px; }
+
+.panel {
+
+  background:var(--panel);
+
+  border:1px solid var(--border);
+
+  border-radius:15px;
+
+  padding:17px;
+
+  margin-bottom:16px;
+
+}
+
+label { display:block; margin:12px 0 6px; color:var(--muted); font-size:14px; }
+
+input,textarea,select {
+
+  display:block;
+
+  width:100%;
+
+  padding:12px;
+
+  border-radius:9px;
+
+  border:1px solid var(--border);
+
+  background:#101c2b;
+
+  color:var(--text);
+
+  font-size:16px;
+
+}
+
+textarea { min-height:100px; resize:vertical; }
+
+button,.button {
+
+  display:inline-block;
+
+  border:0;
+
+  border-radius:9px;
+
+  padding:12px 15px;
+
+  margin-top:12px;
+
+  background:var(--blue);
+
+  color:#071321;
+
+  font-weight:bold;
+
+  font-size:15px;
+
+  text-decoration:none;
+
+  cursor:pointer;
+
+}
+
+button.secondary { background:var(--panel2); color:var(--text); }
+
+button.danger { background:#713b43; color:white; }
+
+button:active { opacity:.8; }
+
+.row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.small { color:var(--muted); font-size:13px; line-height:1.5; }
+
+.stats { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+
+.stat { background:var(--panel2); padding:9px 12px; border-radius:9px; font-size:13px; }
+
+.listing {
+
+  background:#142235;
+
+  border:1px solid var(--border);
+
+  border-radius:12px;
+
+  padding:15px;
+
+  margin-top:12px;
+
+  overflow-wrap:anywhere;
+
+}
+
+.listing h3 { margin:0 0 9px; font-size:18px; }
+
+.price { color:var(--green); font-weight:bold; }
+
+.score { color:var(--blue); font-weight:bold; }
+
+.pill {
+
+  display:inline-block;
+
+  background:#2b4058;
+
+  color:#dcecff;
+
+  border-radius:20px;
+
+  padding:5px 9px;
+
+  margin:4px 4px 0 0;
+
+  font-size:12px;
+
+}
+
+.empty { color:var(--muted); padding:18px 2px; }
+
+a { color:var(--blue); }
+
+footer { text-align:center; color:var(--muted); font-size:12px; padding:20px 4px; }
+
+@media(max-width:520px) {
+
+  body { padding:12px; }
+
+  .row { grid-template-columns:1fr; gap:0; }
+
+  h1 { font-size:25px; }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<header>
+
+  <h1>🚗 AUTO SCOUT 10000</h1>
+
+  <p>Der Helfer für günstige Gebrauchtwagen, Bastlerfahrzeuge und Reparaturprojekte.</p>
+
+  <div class="stats">
+
+    <span class="stat">💶 Preislimit: 10.000 €</span>
+
+    <span class="stat">🔎 Fahrzeugbewertung</span>
+
+    <span class="stat">📱 Smartphone-tauglich</span>
+
+  </div>
+
+</header>
+
+<section class="panel">
+
+  <h2>Anzeige hinzufügen</h2>
+
+  <p class="small">Trage eine gefundene Anzeige hier ein. AUTO SCOUT bewertet die Angaben anschließend automatisch.</p>
+
+  <label for="title">Titel der Anzeige</label>
+
+  <input id="title" placeholder="z. B. BMW 320d Bastlerfahrzeug">
+
+  <div class="row">
+
+    <div>
+
+      <label for="price">Preis in Euro</label>
+
+      <input id="price" type="number" min="0" step="1" placeholder="z. B. 2500">
+
+    </div>
+
+    <div>
+
+      <label for="maxPrice">Maximalpreis in Euro</label>
+
+      <input id="maxPrice" type="number" min="0" value="10000">
+
+    </div>
+
+  </div>
+
+  <label for="url">Link zur Anzeige</label>
+
+  <input id="url" type="url" placeholder="https://...">
+
+  <label for="details">Beschreibung / weitere Angaben</label>
+
+  <textarea id="details" placeholder="z. B. Motorschaden, ohne TÜV, Fahrzeug rollt..."></textarea>
+
+  <button id="add">+ Fahrzeug speichern und bewerten</button>
+
+</section>
+
+<section class="panel">
+
+  <h2>Trefferliste</h2>
+
+  <div class="row">
+
+    <div>
+
+      <label for="sort">Sortierung</label>
+
+      <select id="sort">
+
+        <option value="score">Bestes Potenzial zuerst</option>
+
+        <option value="price">Günstigster Preis zuerst</option>
+
+        <option value="newest">Neueste zuerst</option>
+
+      </select>
+
+    </div>
+
+    <div>
+
+      <label for="filter">Anzeige filtern</label>
+
+      <select id="filter">
+
+        <option value="all">Alle Treffer</option>
+
+        <option value="vehicle">Fahrzeugtreffer</option>
+
+        <option value="review">Manuell prüfen</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div id="list" class="empty">Noch keine Anzeigen gespeichert.</div>
+
+  <button class="secondary" id="export">Anzeigen als JSON exportieren</button>
+
+  <button class="danger" id="clear">Alle Anzeigen löschen</button>
+
+</section>
+
+<section class="panel">
+
+  <h2>Kleinanzeigen öffnen</h2>
+
+  <p class="small">Öffne Kleinanzeigen und suche dort nach Fahrzeugen. Interessante Anzeigen kannst du anschließend oben eintragen und bewerten lassen.</p>
+
+  <a class="button" href="https://www.kleinanzeigen.de/" target="_blank" rel="noopener">Kleinanzeigen öffnen ↗</a>
+
+  <p class="small">Die App ruft Kleinanzeigen derzeit nicht selbstständig ab. Die Bewertung erfolgt anhand der von dir eingetragenen Anzeigendaten.</p>
+
+</section>
+
+<footer>AUTO SCOUT 10000 · Private Fahrzeugsuche</footer>
+
+</main>
+
+<script>
+
 const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = 'autoscout-items';
 
 let items = [];
 
 try {
 
-  items = JSON.parse(localStorage.getItem('autoscout-items') || '[]');
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 
-  if (!Array.isArray(items)) items = [];
+  if (Array.isArray(saved)) items = saved;
 
 } catch (e) {
 
@@ -16,143 +356,123 @@ try {
 
 }
 
-// AUTO SCOUT 10000 – Suchwort-Datenbank
-
-const GOOD_WORDS = [
-
-  'bastlerfahrzeug', 'bastlerauto', 'bastlerwagen',
-
-  'motorschaden', 'getriebeschaden', 'turboschaden',
-
-  'kupplungsschaden', 'zylinderkopfschaden',
-
-  'steuerkettenschaden', 'zahnriemenschaden',
-
-  'kolbenfresser', 'pleuellagerschaden',
-
-  'unfallwagen', 'unfallschaden', 'reparaturbedürftig',
-
-  'nicht fahrbereit', 'nicht fahrfähig',
-
-  'springt nicht an', 'startet nicht',
-
-  'ohne tüv', 'ohne tuev', 'tüv abgelaufen',
-
-  'abgemeldet', 'export', 'nur export',
-
-  'restaurationsobjekt', 'restaurierungsobjekt',
-
-  'schrauberfahrzeug', 'projektfahrzeug',
-
-  'scheunenfund', 'garagenfund',
-
-  'muss weg', 'preis vb', 'aus nachlass',
-
-  'defekt', 'motorschaden', 'fahrzeug mit schaden'
-
-];
-
-const BAD_WORDS = [
-
-  'winterreifen', 'sommerreifen', 'allwetterreifen',
-
-  'kompletträder', 'komplettraeder',
-
-  'felgensatz', 'felgen einzeln',
-
-  'autoteile', 'ersatzteile', 'karosserieteile',
-
-  'stoßstange', 'stossstange',
-
-  'scheinwerfer einzeln', 'rückleuchten',
-
-  'motor einzeln', 'getriebe einzeln',
-
-  'motor zu verkaufen', 'getriebe zu verkaufen',
-
-  'nur teile', 'teilepaket', 'schlachtfest',
-
-  'auto wird geschlachtet',
-
-  'autoradio', 'sitzbezüge', 'lenkrad einzeln',
-
-  'motorrad', 'moped', 'fahrrad',
-
-  'modellauto', 'spielzeugauto'
-
-];
-
-const VEHICLE_WORDS = [
-
-  'auto', 'pkw', 'fahrzeug', 'limousine',
-
-  'kombi', 'cabrio', 'coupe', 'coupé',
-
-  'suv', 'geländewagen', 'kleinwagen',
-
-  'van', 'bus', 'kfz', 'erstzulassung',
-
-  'kilometer', 'km', 'fahrbereit',
-
-  'tüv', 'tuev', 'zulassung',
-
-  'diesel', 'benziner', 'hybrid', 'elektro'
-
-];
-
-const BRANDS = [
-
-  'vw', 'volkswagen', 'audi', 'bmw', 'mercedes',
-
-  'opel', 'ford', 'volvo', 'skoda', 'seat',
-
-  'cupra', 'porsche', 'renault', 'peugeot',
-
-  'citroen', 'fiat', 'toyota', 'mazda',
-
-  'honda', 'hyundai', 'kia', 'nissan',
-
-  'mitsubishi', 'subaru', 'suzuki', 'dacia',
-
-  'alfa romeo', 'jeep', 'land rover',
-
-  'mini', 'tesla', 'smart', 'saab'
-
-];
-
 function normalize(value) {
 
   return String(value || '')
 
     .toLowerCase()
 
-    .replace(/ä/g, 'ae')
+    .replace(/ä/g,'ae')
 
-    .replace(/ö/g, 'oe')
+    .replace(/ö/g,'oe')
 
-    .replace(/ü/g, 'ue')
+    .replace(/ü/g,'ue')
 
-    .replace(/ß/g, 'ss')
+    .replace(/ß/g,'ss')
 
-    .replace(/\s+/g, ' ')
+    .replace(/\s+/g,' ')
 
     .trim();
 
 }
 
-function hasWord(text, words) {
+const GOOD_WORDS = [
+
+  'bastlerfahrzeug','bastlerauto','bastlerwagen',
+
+  'motorschaden','getriebeschaden','turboschaden',
+
+  'kupplungsschaden','zylinderkopfschaden',
+
+  'steuerkettenschaden','zahnriemenschaden',
+
+  'kolbenfresser','pleuellagerschaden',
+
+  'unfallwagen','unfallschaden','reparaturbeduerftig',
+
+  'nicht fahrbereit','nicht fahrfaehig',
+
+  'springt nicht an','startet nicht',
+
+  'ohne tuev','tuev abgelaufen','ohne hu',
+
+  'abgemeldet','export','nur export',
+
+  'restaurationsobjekt','restaurierungsobjekt',
+
+  'schrauberfahrzeug','projektfahrzeug',
+
+  'scheunenfund','garagenfund','defekt',
+
+  'fahrzeug mit schaden','bastler'
+
+];
+
+const BAD_WORDS = [
+
+  'winterreifen','sommerreifen','allwetterreifen',
+
+  'komplettraeder','felgensatz','felgen einzeln',
+
+  'autoteile','ersatzteile','karosserieteile',
+
+  'stossstange','scheinwerfer einzeln','rueckleuchten',
+
+  'motor einzeln','getriebe einzeln',
+
+  'motor zu verkaufen','getriebe zu verkaufen',
+
+  'nur teile','teilepaket','schlachtfest',
+
+  'auto wird geschlachtet','autoradio',
+
+  'sitzbezuege','lenkrad einzeln',
+
+  'motorrad','moped','fahrrad',
+
+  'modellauto','spielzeugauto'
+
+];
+
+const VEHICLE_WORDS = [
+
+  'auto','pkw','fahrzeug','limousine','kombi',
+
+  'cabrio','coupe','suv','gelaendewagen',
+
+  'kleinwagen','van','bus','kfz','erstzulassung',
+
+  'kilometer','fahrbereit','tuev','zulassung',
+
+  'diesel','benziner','hybrid','elektro'
+
+];
+
+const BRANDS = [
+
+  'vw','volkswagen','audi','bmw','mercedes',
+
+  'opel','ford','volvo','skoda','seat','cupra',
+
+  'porsche','renault','peugeot','citroen','fiat',
+
+  'toyota','mazda','honda','hyundai','kia',
+
+  'nissan','mitsubishi','subaru','suzuki','dacia',
+
+  'alfa romeo','jeep','land rover','mini','tesla',
+
+  'smart','saab'
+
+];
+
+function matches(text, words) {
 
   return words.filter(word => {
 
-    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
-    return new RegExp(
-
-      '(^|[^a-z0-9])' + escaped + '($|[^a-z0-9])',
-
-      'i'
-
-    ).test(text);
+    return new RegExp('(^|[^a-z0-9])' + escaped + '($|[^a-z0-9])','i').test(text);
 
   });
 
@@ -160,59 +480,35 @@ function hasWord(text, words) {
 
 function estimate(item) {
 
-  const title = normalize(item.title);
-
-  const details = normalize(item.details);
-
-  const text = title + ' ' + details;
+  const text = normalize((item.title || '') + ' ' + (item.details || ''));
 
   const price = Number(item.price);
 
-  const max = Number($('maxPrice').value || 10000);
+  const max = Math.max(0, Number($('maxPrice').value) || 10000);
 
   let score = 35;
 
-  let flags = [];
+  const flags = [];
 
-  let status = 'Prüfen';
+  const positive = matches(text, GOOD_WORDS);
 
-  const positive = hasWord(text, GOOD_WORDS);
+  const negative = matches(text, BAD_WORDS);
 
-  const negative = hasWord(text, BAD_WORDS);
+  const vehicle = matches(text, VEHICLE_WORDS);
 
-  const vehicle = hasWord(text, VEHICLE_WORDS);
-
-  const brand = hasWord(text, BRANDS);
-
-  // Preisprüfung
+  const brands = matches(text, BRANDS);
 
   if (item.price !== '' && item.price != null) {
 
     if (!Number.isFinite(price) || price < 0) {
 
-      return {
-
-        score: 0,
-
-        flags: ['Ungültiger Preis'],
-
-        status: 'Prüfen'
-
-      };
+      return {score:0,flags:['Ungültiger Preis'],status:'Manuell prüfen'};
 
     }
 
     if (price > max) {
 
-      return {
-
-        score: 0,
-
-        flags: ['Über dem Preislimit'],
-
-        status: 'Ausgeschlossen'
-
-      };
+      return {score:0,flags:['Über dem Preislimit'],status:'Ausgeschlossen'};
 
     }
 
@@ -228,9 +524,7 @@ function estimate(item) {
 
   }
 
-  // Fahrzeugerkennung
-
-  const isVehicle = vehicle.length > 0 || brand.length > 0;
+  const isVehicle = vehicle.length > 0 || brands.length > 0;
 
   if (isVehicle) {
 
@@ -240,13 +534,7 @@ function estimate(item) {
 
   }
 
-  if (brand.length) {
-
-    flags.push('Marke: ' + brand.slice(0, 3).join(', '));
-
-  }
-
-  // Interessante Problemfahrzeuge
+  if (brands.length) flags.push('Marke: ' + brands.slice(0,3).join(', '));
 
   if (positive.length) {
 
@@ -254,13 +542,11 @@ function estimate(item) {
 
     flags.push('Interessantes Reparaturfahrzeug');
 
-    flags.push(...positive.slice(0, 5));
+    flags.push(...positive.slice(0,5));
 
   }
 
-  // Positive Fahrzeughinweise
-
-  if (/fahrbereit|motor laeuft|motor lauft|tuev neu|scheckheft/.test(text)) {
+  if (/fahrbereit|motor laeuft|tuev neu|scheckheft/.test(text)) {
 
     score += 8;
 
@@ -268,51 +554,25 @@ function estimate(item) {
 
   }
 
-  // Teileangebote erkennen
+  const explicitParts = matches(text, [
 
-  const explicitParts = hasWord(text, [
+    'nur teile','ersatzteile','autoteile','motor einzeln',
 
-    'nur teile', 'ersatzteile', 'autoteile',
+    'getriebe einzeln','felgensatz','winterreifen',
 
-    'motor einzeln', 'getriebe einzeln',
-
-    'felgensatz', 'winterreifen', 'sommerreifen',
-
-    'komplettraeder', 'teilepaket',
+    'sommerreifen','komplettraeder','teilepaket',
 
     'auto wird geschlachtet'
 
   ]);
 
-  const uncertainParts = hasWord(text, [
+  const completeCar =
 
-    'teiletraeger', 'schlachtfest'
+    /komplettes auto|komplettes fahrzeug|fahrzeug wird verkauft|pkw zu verkaufen/.test(text);
 
-  ]);
+  if (explicitParts.length && !completeCar) {
 
-  if (explicitParts.length) {
-
-    // Nicht automatisch ausschließen, wenn der Text
-
-    // eindeutig ein vollständiges Fahrzeug beschreibt.
-
-    const completeCar =
-
-      /komplettes auto|komplettes fahrzeug|fahrzeug wird verkauft|pkw zu verkaufen/.test(text);
-
-    if (!completeCar) {
-
-      return {
-
-        score: 0,
-
-        flags: ['Ersatzteil- oder Zubehörangebot'],
-
-        status: 'Ausgeschlossen'
-
-      };
-
-    }
+    return {score:0,flags:['Ersatzteil- oder Zubehörangebot'],status:'Ausgeschlossen'};
 
   }
 
@@ -320,115 +580,103 @@ function estimate(item) {
 
     score -= 15;
 
-    flags.push('Teile-/Zubehörbegriffe: ' +
-
-      negative.slice(0, 4).join(', '));
+    flags.push('Teile-/Zubehörbegriffe: ' + negative.slice(0,3).join(', '));
 
   }
 
-  if (uncertainParts.length) {
+  if (!isVehicle) flags.push('Komplettes Auto noch nicht eindeutig erkannt');
 
-    score -= 8;
+  score = Math.max(0,Math.min(95,score));
 
-    flags.push('Teileträger / Schlachtfahrzeug genau prüfen');
+  let status = isVehicle ? 'Fahrzeugtreffer' : 'Manuell prüfen';
 
-  }
-
-  if (!isVehicle) {
-
-    flags.push('Komplettes Auto noch nicht eindeutig erkannt');
-
-  }
-
-  score = Math.max(0, Math.min(95, score));
-
-  if (!isVehicle) {
-
-    status = 'Manuell prüfen';
-
-  } else if (uncertainParts.length) {
-
-    status = 'Manuell prüfen';
-
-  } else {
-
-    status = 'Fahrzeugtreffer';
-
-  }
-
-  return { score, flags, status };
+  return {score,flags,status};
 
 }
 
-function save() {
+function escapeHTML(value) {
 
-  localStorage.setItem('autoscout-items', JSON.stringify(items));
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
 
-  render();
+    '&':'&amp;','<':'&lt;','>':'&gt;',
 
-}
-
-function esc(value) {
-
-  return String(value || '').replace(/[&<>"']/g, c => ({
-
-    '&': '&amp;',
-
-    '<': '&lt;',
-
-    '>': '&gt;',
-
-    '"': '&quot;',
-
-    "'": '&#39;'
+    '"':'&quot;',"'":'&#39;'
 
   })[c]);
 
 }
 
-function escAttr(value) {
+function save() {
 
-  return esc(value);
+  try {
+
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+
+    render();
+
+  } catch (e) {
+
+    alert('Speichern fehlgeschlagen. Bitte Speicherplatz prüfen.');
+
+  }
 
 }
 
 function render() {
 
-  const max = Number($('maxPrice').value || 10000);
+  const max = Math.max(0,Number($('maxPrice').value) || 10000);
 
   const mode = $('sort').value;
 
-  let shown = items
+  const filter = $('filter').value;
 
-    .map(x => ({ ...x, review: estimate(x) }))
+  let shown = items.map(item => ({
 
-    .filter(x =>
+    ...item,
 
-      x.review.status !== 'Ausgeschlossen' &&
+    review:estimate(item)
 
-      (!x.price || Number(x.price) <= max)
+  })).filter(item =>
 
-    );
+    item.review.status !== 'Ausgeschlossen' &&
+
+    (!item.price || Number(item.price) <= max)
+
+  );
+
+  if (filter === 'vehicle') {
+
+    shown = shown.filter(item => item.review.status === 'Fahrzeugtreffer');
+
+  } else if (filter === 'review') {
+
+    shown = shown.filter(item => item.review.status === 'Manuell prüfen');
+
+  }
 
   if (mode === 'score') {
 
-    shown.sort((a, b) => b.review.score - a.review.score);
+    shown.sort((a,b) => b.review.score-a.review.score);
 
   } else if (mode === 'price') {
 
-    shown.sort((a, b) =>
-
-      (Number(a.price) || Infinity) -
-
-      (Number(b.price) || Infinity)
-
-    );
+    shown.sort((a,b) => (Number(a.price)||Infinity)-(Number(b.price)||Infinity));
 
   } else {
 
-    shown.sort((a, b) => b.created - a.created);
+    shown.sort((a,b) => (b.created||0)-(a.created||0));
 
   }
+
+  const vehicleCount = items.filter(item => estimate(item).status === 'Fahrzeugtreffer').length;
+
+  $('stats').innerHTML =
+
+    '<span class="stat">Gespeichert: '+items.length+'</span>' +
+
+    '<span class="stat">Fahrzeugtreffer: '+vehicleCount+'</span>' +
+
+    '<span class="stat">Angezeigt: '+shown.length+'</span>';
 
   const root = $('list');
 
@@ -444,53 +692,25 @@ function render() {
 
   root.className = '';
 
-  root.innerHTML = shown.map(x => `
+  root.innerHTML = shown.map(item => `
 
     <article class="listing">
 
-      <h3>${esc(x.title || 'Ohne Titel')}</h3>
+      <h3>${escapeHTML(item.title || 'Ohne Titel')}</h3>
 
-      <div class="score">
+      <p class="price">${item.price ? Number(item.price).toLocaleString('de-DE')+' €' : 'Preis nicht angegeben'}</p>
 
-        ${x.price
+      <p class="score">Potenzial: ${item.review.score}/100</p>
 
-          ? Number(x.price).toLocaleString('de-DE') + ' €'
+      <p><strong>${escapeHTML(item.review.status)}</strong></p>
 
-          : 'Preis nicht angegeben'}
+      <p>${escapeHTML(item.details || 'Keine Beschreibung')}</p>
 
-        · Potenzial: ${x.review.score}/100
+      <div>${item.review.flags.map(flag => '<span class="pill">'+escapeHTML(flag)+'</span>').join('')}</div>
 
-      </div>
+      ${item.url ? '<p><a href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener">Anzeige öffnen ↗</a></p>' : ''}
 
-      <p><strong>${esc(x.review.status)}</strong></p>
-
-      <p>${esc(x.details || 'Keine Beschreibung')}</p>
-
-      <div>
-
-        ${x.review.flags.map(f =>
-
-          '<span class="pill">' + esc(f) + '</span>'
-
-        ).join('')}
-
-      </div>
-
-      ${x.url
-
-        ? '<p><a style="color:var(--blue)" href="' +
-
-          escAttr(x.url) +
-
-          '" target="_blank" rel="noopener">Anzeige öffnen</a></p>'
-
-        : ''}
-
-      <button class="secondary" data-del="${esc(x.id)}">
-
-        Entfernen
-
-      </button>
+      <button class="secondary" data-del="${escapeHTML(item.id)}">Entfernen</button>
 
     </article>
 
@@ -500,7 +720,7 @@ function render() {
 
     button.onclick = () => {
 
-      items = items.filter(x => x.id !== button.dataset.del);
+      items = items.filter(item => item.id !== button.dataset.del);
 
       save();
 
@@ -534,11 +754,7 @@ $('add').onclick = () => {
 
       const parsed = new URL(url);
 
-      if (!['http:', 'https:'].includes(parsed.protocol)) {
-
-        throw new Error();
-
-      }
+      if (!['http:','https:'].includes(parsed.protocol)) throw new Error();
 
     } catch (e) {
 
@@ -560,17 +776,9 @@ $('add').onclick = () => {
 
   items.push({
 
-    id: String(Date.now()) + Math.random().toString(16).slice(2),
+    id:String(Date.now())+Math.random().toString(16).slice(2),
 
-    title,
-
-    price,
-
-    url,
-
-    details,
-
-    created: Date.now()
+    title,price,url,details,created:Date.now()
 
   });
 
@@ -588,36 +796,48 @@ $('add').onclick = () => {
 
 $('sort').onchange = render;
 
+$('filter').onchange = render;
+
 $('maxPrice').onchange = render;
 
 $('export').onclick = () => {
 
-  const blob = new Blob(
+  const blob = new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
 
-    [JSON.stringify(items, null, 2)],
+  const link = document.createElement('a');
 
-    { type: 'application/json' }
+  const objectURL = URL.createObjectURL(blob);
 
-  );
+  link.href = objectURL;
 
-  const a = document.createElement('a');
+  link.download = 'auto-scout-10000.json';
 
-  a.href = URL.createObjectURL(blob);
+  link.click();
 
-  a.download = 'auto-scout-10000.json';
+  setTimeout(() => URL.revokeObjectURL(objectURL),1000);
 
-  a.click();
+};
 
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+$('clear').onclick = () => {
+
+  if (!confirm('Wirklich alle gespeicherten Anzeigen löschen?')) return;
+
+  items = [];
+
+  save();
 
 };
 
 render();
 
-if ('serviceWorker' in navigator &&
-
-    location.protocol.startsWith('http')) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 }
+
+</script>
+
+</body>
+
+</html>
