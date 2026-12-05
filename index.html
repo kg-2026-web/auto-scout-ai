@@ -582,7 +582,7 @@ function estimate(item) {
 
     /komplettes auto|komplettes fahrzeug|fahrzeug wird verkauft|pkw zu verkaufen/.test(text);
 
-  if (explicitParts.length && !completeCar) {
+  if (explicitParts.length) {
 
     return {score:0,flags:['Ersatzteil- oder Zubehörangebot'],status:'Ausgeschlossen'};
 
